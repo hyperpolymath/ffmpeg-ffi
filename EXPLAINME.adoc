@@ -13,7 +13,7 @@ ____
 The repo follows the hyperpolymath ABI/FFI Universal Standard: Idris2 defines the ABI
 with dependent-type proofs for memory layout and alignment, Zig provides the C-compatible
 FFI, and a thin Rust shim handles FFmpeg opaque struct field access. See
-link:src/abi/Layout.idr[] for the memory layout proofs.
+link:src/abi/Abi/Layout.idr[] for the memory layout proofs.
 
 === Evidence
 
@@ -21,13 +21,13 @@ link:src/abi/Layout.idr[] for the memory layout proofs.
 |===
 | Path | Proves
 
-| `src/abi/Types.idr`
+| `src/abi/Abi/Types.idr`
 | Idris2 ABI type definitions exist
 
-| `src/abi/Layout.idr`
+| `src/abi/Abi/Layout.idr`
 | Memory layout proofs are present
 
-| `src/abi/Foreign.idr`
+| `src/abi/Abi/Foreign.idr`
 | FFI function declarations are formally specified
 
 | `src/main.zig`
