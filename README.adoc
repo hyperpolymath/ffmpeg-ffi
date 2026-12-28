@@ -110,9 +110,11 @@ ffmpeg-ffi/
 ├── src/
 │   ├── main.zig            # Core Zig FFmpeg bindings + C FFI exports
 │   └── abi/                # Idris2 ABI definitions (formally verified)
-│       ├── Types.idr       # Core types, handles, result codes
-│       ├── Layout.idr      # Memory layout proofs
-│       └── Foreign.idr     # FFI function declarations
+│       ├── abi.ipkg        # Idris2 package file for the modules below
+│       └── Abi/
+│           ├── Types.idr   # Core types, handles, result codes
+│           ├── Layout.idr  # Memory layout proofs
+│           └── Foreign.idr # FFI function declarations
 ├── ffi/zig/                # Generic Zig FFI template implementation
 │   ├── build.zig
 │   ├── src/main.zig
