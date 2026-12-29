@@ -29,6 +29,7 @@ workflows:
     '.github/workflows/labels.yml': []
     '.github/workflows/mirror.yml':
         - 'hyperpolymath/standards@092dedada188f56c5915f74a5fd40aac093742c3'
+    '.github/workflows/proofs.yml': []
     '.github/workflows/push-email-notify.yml':
         - 'hyperpolymath/smtp-notify-action@e384daf6167a7a7567642d6a62060106244d2413'
     '.github/workflows/scorecard.yml':
