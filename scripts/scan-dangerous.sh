@@ -109,7 +109,7 @@ strip_comments() {
     *)             lc='';   bo='';   bc=''   ;;
   esac
   awk -v patterns="$(patterns_for "$1")" -v lc="$lc" -v bo="$bo" -v bc="$bc" '
-    BEGIN { inblk = 0; instr = 0 }
+    BEGIN { inblk = 0; instr = 0 }   # inblk is block-comment nesting depth
     {
       line = $0; out = ""; i = 1; n = length(line); prev = ""
       while (i <= n) {
@@ -119,7 +119,8 @@ strip_comments() {
           else if (c == "\"") { instr = 0; out = out "\"\""; i++ }
           else { i++ }                          # string contents are blanked
         } else if (inblk) {
-          if (bc != "" && substr(line,i,length(bc)) == bc) { inblk = 0; i += length(bc) }
+          if (bo != "" && substr(line,i,length(bo)) == bo) { inblk++; i += length(bo) }
+          else if (bc != "" && substr(line,i,length(bc)) == bc) { inblk--; i += length(bc) }
           else { i++ }
         } else if (c == "\"") {
           instr = 1; i++

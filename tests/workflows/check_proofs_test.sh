@@ -170,8 +170,15 @@ printf 'note = "believe_me -- not code"\n' > "$d/clean.idr"
 printf 'bad = let marker = "a\\"--" in believe_me ()\n' > "$d/escaped.idr"
 printf "bad = let quote = '\"' in believe_me ()\n" > "$d/charlit.idr"
 printf "ok = let x' = 1 in x'\n" > "$d/prime.idr"
+printf '{- outer {- inner -} No believe_me is used here. -}\nok = 1\n' > "$d/nested.idr"
+printf '{- outer {- inner -} -} bad = believe_me ()\n' > "$d/after-nested.idr"
 bash "$d/scripts/scan-dangerous.sh" "$d/clean.idr" >/dev/null
 bash "$d/scripts/scan-dangerous.sh" "$d/prime.idr" >/dev/null
+bash "$d/scripts/scan-dangerous.sh" "$d/nested.idr" >/dev/null
+if bash "$d/scripts/scan-dangerous.sh" "$d/after-nested.idr" >/dev/null; then
+    echo "FAIL: scanner missed believe_me after a nested block comment" >&2
+    exit 1
+fi
 for f in hidden escaped charlit; do
     if bash "$d/scripts/scan-dangerous.sh" "$d/$f.idr" >/dev/null; then
         echo "FAIL: scanner let a string literal hide believe_me in $f.idr" >&2
