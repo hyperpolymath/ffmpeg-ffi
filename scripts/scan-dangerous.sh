@@ -30,7 +30,10 @@
 #
 # Comment syntax handled: `--` line + `{- -}` block (Idris2/Agda), `--` line +
 # `/- -/` block (Lean4), `(* *)` block (Coq).  Comment bodies are blanked in place, so reported line
-# numbers still match the source.
+# numbers still match the source.  Double-quoted string literals (with backslash
+# escapes) are recognised before comment markers, and their contents blanked, so
+# a literal such as "--" cannot hide the code after it, and a banned word inside
+# a string is not usage.  Raw strings are not recognised.
 #
 # Usage: scan-dangerous.sh [FILE...]   (paths relative to the repo root)
 #   With no arguments it scans every proof file under verification/proofs/.
@@ -105,19 +108,26 @@ strip_comments() {
     *)             lc='';   bo='';   bc=''   ;;
   esac
   awk -v patterns="$(patterns_for "$1")" -v lc="$lc" -v bo="$bo" -v bc="$bc" '
-    BEGIN { inblk = 0 }
+    BEGIN { inblk = 0; instr = 0 }
     {
       line = $0; out = ""; i = 1; n = length(line)
       while (i <= n) {
-        if (inblk) {
+        c = substr(line,i,1)
+        if (instr) {
+          if (c == "\\") { i += 2 }            # escaped character, still in string
+          else if (c == "\"") { instr = 0; out = out "\"\""; i++ }
+          else { i++ }                          # string contents are blanked
+        } else if (inblk) {
           if (bc != "" && substr(line,i,length(bc)) == bc) { inblk = 0; i += length(bc) }
           else { i++ }
+        } else if (c == "\"") {
+          instr = 1; i++
         } else if (bo != "" && substr(line,i,length(bo)) == bo) {
           inblk = 1; i += length(bo)
         } else if (lc != "" && substr(line,i,length(lc)) == lc) {
           break                       # rest of the line is a line-comment
         } else {
-          out = out substr(line,i,1); i++
+          out = out c; i++
         }
       }
       if (out ~ patterns) print NR ":" out

@@ -145,6 +145,10 @@ done
 mkdir -p "$d/src/interface/Abi"
 echo 'module Abi.Types' > "$d/src/interface/Abi/Types.idr"
 run "Idris2 interface source requires a MANIFEST" 1 "$d" idris2 no "has no MANIFEST"
+
+d="$(fixture abi-nomanifest)"; mkdir -p "$d/src/abi/Abi"
+echo 'module Abi.Types' > "$d/src/abi/Abi/Types.idr"
+run "Idris2 src/abi source requires a MANIFEST" 1 "$d" idris2 no "has no MANIFEST"
 if bash "$d/scripts/scan-dangerous.sh" "$d/missing.idr" >/dev/null 2>&1; then
     echo "FAIL: scanner accepted a missing input" >&2
     exit 1
@@ -159,6 +163,19 @@ if bash "$d/scripts/scan-dangerous.sh" "$d/unsafe.idr" >/dev/null; then
     exit 1
 fi
 echo "  PASS  scanner matches the literal dot in Obj.magic"
+
+d="$(fixture string-literal)"
+printf 'bad = let marker = "--" in believe_me ()\n' > "$d/hidden.idr"
+printf 'note = "believe_me -- not code"\n' > "$d/clean.idr"
+printf 'bad = let marker = "a\\"--" in believe_me ()\n' > "$d/escaped.idr"
+bash "$d/scripts/scan-dangerous.sh" "$d/clean.idr" >/dev/null
+for f in hidden escaped; do
+    if bash "$d/scripts/scan-dangerous.sh" "$d/$f.idr" >/dev/null; then
+        echo "FAIL: scanner let a string literal hide believe_me in $f.idr" >&2
+        exit 1
+    fi
+done
+echo "  PASS  scanner sees code after a string literal, not words inside one"
 
 d="$(fixture agdaflags)"; mkdir -p "$d/verification/proofs/agda"; echo 'module A where' >"$d/verification/proofs/agda/A.agda"
 echo 'verification/proofs/agda|A.agda|gated|' >"$d/verification/proofs/agda/MANIFEST"

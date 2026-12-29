@@ -140,7 +140,7 @@ echo "=== $PROVER proof check ==="
 proof_roots=()
 if [[ -d "$PROOF_DIR" ]]; then proof_roots+=("$PROOF_DIR"); fi
 if [[ "$PROVER" == idris2 ]]; then
-  for dir in src/interface .machine_readable/coaptation/core; do
+  for dir in src/abi src/interface .machine_readable/coaptation/core; do
     if [[ -d "$dir" ]]; then proof_roots+=("$dir"); fi
   done
 fi
