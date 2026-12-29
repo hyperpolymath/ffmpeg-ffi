@@ -33,7 +33,8 @@
 # numbers still match the source.  Double-quoted string literals (with backslash
 # escapes) are recognised before comment markers, and their contents blanked, so
 # a literal such as "--" cannot hide the code after it, and a banned word inside
-# a string is not usage.  Raw strings are not recognised.
+# a string is not usage.  Character literals ('"', '\n') are recognised the same
+# way, unless the quote is an identifier prime.  Raw strings are not recognised.
 #
 # Usage: scan-dangerous.sh [FILE...]   (paths relative to the repo root)
 #   With no arguments it scans every proof file under verification/proofs/.
@@ -110,7 +111,7 @@ strip_comments() {
   awk -v patterns="$(patterns_for "$1")" -v lc="$lc" -v bo="$bo" -v bc="$bc" '
     BEGIN { inblk = 0; instr = 0 }
     {
-      line = $0; out = ""; i = 1; n = length(line)
+      line = $0; out = ""; i = 1; n = length(line); prev = ""
       while (i <= n) {
         c = substr(line,i,1)
         if (instr) {
@@ -122,6 +123,8 @@ strip_comments() {
           else { i++ }
         } else if (c == "\"") {
           instr = 1; i++
+        } else if (c == "\047" && prev !~ /[A-Za-z0-9_\047]/ && match(substr(line,i), /^\047([^\047\\]|\\.)\047/)) {
+          out = out "\047\047"; i += RLENGTH  # character literal, contents blanked
         } else if (bo != "" && substr(line,i,length(bo)) == bo) {
           inblk = 1; i += length(bo)
         } else if (lc != "" && substr(line,i,length(lc)) == lc) {
@@ -129,6 +132,7 @@ strip_comments() {
         } else {
           out = out c; i++
         }
+        prev = substr(line,i-1,1)
       }
       if (out ~ patterns) print NR ":" out
     }' "$1"

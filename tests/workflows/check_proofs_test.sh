@@ -168,8 +168,11 @@ d="$(fixture string-literal)"
 printf 'bad = let marker = "--" in believe_me ()\n' > "$d/hidden.idr"
 printf 'note = "believe_me -- not code"\n' > "$d/clean.idr"
 printf 'bad = let marker = "a\\"--" in believe_me ()\n' > "$d/escaped.idr"
+printf "bad = let quote = '\"' in believe_me ()\n" > "$d/charlit.idr"
+printf "ok = let x' = 1 in x'\n" > "$d/prime.idr"
 bash "$d/scripts/scan-dangerous.sh" "$d/clean.idr" >/dev/null
-for f in hidden escaped; do
+bash "$d/scripts/scan-dangerous.sh" "$d/prime.idr" >/dev/null
+for f in hidden escaped charlit; do
     if bash "$d/scripts/scan-dangerous.sh" "$d/$f.idr" >/dev/null; then
         echo "FAIL: scanner let a string literal hide believe_me in $f.idr" >&2
         exit 1
