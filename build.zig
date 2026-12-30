@@ -20,7 +20,9 @@ pub fn build(b: *std.Build) void {
         b.addSystemCommand(&.{ "cargo", "build", "--manifest-path", "shim/Cargo.toml" })
     else
         b.addSystemCommand(&.{ "cargo", "build", "--release", "--manifest-path", "shim/Cargo.toml" });
-    const shim_lib_dir = b.path(b.fmt("shim/target/{s}", .{shim_profile}));
+    // Link the shim static archive explicitly: no runtime dependency on
+    // an uninstalled shared shim beside the installed wrapper.
+    const shim_archive = b.path(b.fmt("shim/target/{s}/libffmpeg_shim.a", .{shim_profile}));
 
     // Main library
     const lib = b.addStaticLibrary(.{
@@ -37,8 +39,7 @@ pub fn build(b: *std.Build) void {
     lib.linkSystemLibrary("swresample");
     lib.linkSystemLibrary("swscale");
     lib.linkLibC();
-    lib.addLibraryPath(shim_lib_dir);
-    lib.linkSystemLibrary("ffmpeg_shim");
+    lib.addObjectFile(shim_archive);
     lib.step.dependOn(&cargo_build.step);
 
     b.installArtifact(lib);
@@ -56,8 +57,7 @@ pub fn build(b: *std.Build) void {
     shared_lib.linkSystemLibrary("swresample");
     shared_lib.linkSystemLibrary("swscale");
     shared_lib.linkLibC();
-    shared_lib.addLibraryPath(shim_lib_dir);
-    shared_lib.linkSystemLibrary("ffmpeg_shim");
+    shared_lib.addObjectFile(shim_archive);
     shared_lib.step.dependOn(&cargo_build.step);
 
     b.installArtifact(shared_lib);
@@ -74,8 +74,7 @@ pub fn build(b: *std.Build) void {
     example.linkSystemLibrary("avcodec");
     example.linkSystemLibrary("avutil");
     example.linkLibC();
-    example.addLibraryPath(shim_lib_dir);
-    example.linkSystemLibrary("ffmpeg_shim");
+    example.addObjectFile(shim_archive);
     example.step.dependOn(&cargo_build.step);
 
     const run_example = b.addRunArtifact(example);
@@ -96,8 +95,7 @@ pub fn build(b: *std.Build) void {
     unit_tests.linkSystemLibrary("avcodec");
     unit_tests.linkSystemLibrary("avutil");
     unit_tests.linkLibC();
-    unit_tests.addLibraryPath(shim_lib_dir);
-    unit_tests.linkSystemLibrary("ffmpeg_shim");
+    unit_tests.addObjectFile(shim_archive);
     unit_tests.step.dependOn(&cargo_build.step);
 
     const run_tests = b.addRunArtifact(unit_tests);
