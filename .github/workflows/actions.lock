@@ -24,7 +24,7 @@ workflows:
     '.github/workflows/hypatia-scan.yml':
         - 'hyperpolymath/standards@092dedada188f56c5915f74a5fd40aac093742c3'
     '.github/workflows/instant-sync.yml':
-        - 'peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697'
+        - 'peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d'
     '.github/workflows/label-triage.yml': []
     '.github/workflows/labels.yml': []
     '.github/workflows/mirror.yml':
@@ -133,9 +133,9 @@ dependencies:
         commit: 'sha1-2d1146689b8cda280b9bc96326124645441f03bc'
         owner_id: 67707773
         repo_id: 421101922
-    'peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697':
-        ref: 'v4.0.1'
-        commit: 'sha1-28959ce8df70de7be546dd1250a005dd32156697'
+    'peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d':
+        ref: 'v4.0.2'
+        commit: 'sha1-3f40440ec41d4ddbb8d5547227de8c83cd0ca85d'
         owner_id: 18365890
         repo_id: 220359305
     'webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555':
