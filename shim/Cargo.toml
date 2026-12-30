@@ -12,6 +12,14 @@ repository = "https://github.com/hyperpolymath/ffmpeg-ffi"
 [lib]
 crate-type = ["cdylib", "staticlib"]
 
+[features]
+# FFmpeg >= 5.1: AVCodecParameters carries ch_layout.nb_channels and the
+# old `channels` field is gone in current libavcodec. Default on so the
+# shim compiles against the FFmpeg that ffmpeg-sys-next 7 binds; build
+# with --no-default-features only against a pre-5.1 FFmpeg.
+default = ["ffmpeg_5_1"]
+ffmpeg_5_1 = []
+
 [dependencies]
 ffmpeg-sys-next = "7"
 

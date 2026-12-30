@@ -12,6 +12,18 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    // Rust shim (shim/): src/main.zig declares ffmpeg_shim_* externs, so
+    // every artifact that includes it must link the shim. Build it with
+    // cargo as part of `zig build` instead of requiring a separate step.
+    const shim_profile: []const u8 = if (optimize == .Debug) "debug" else "release";
+    const cargo_build = if (optimize == .Debug)
+        b.addSystemCommand(&.{ "cargo", "build", "--manifest-path", "shim/Cargo.toml" })
+    else
+        b.addSystemCommand(&.{ "cargo", "build", "--release", "--manifest-path", "shim/Cargo.toml" });
+    // Link the shim static archive explicitly: no runtime dependency on
+    // an uninstalled shared shim beside the installed wrapper.
+    const shim_archive = b.path(b.fmt("shim/target/{s}/libffmpeg_shim.a", .{shim_profile}));
+
     // Main library
     const lib = b.addStaticLibrary(.{
         .name = "ffmpeg-ffi",
@@ -27,6 +39,8 @@ pub fn build(b: *std.Build) void {
     lib.linkSystemLibrary("swresample");
     lib.linkSystemLibrary("swscale");
     lib.linkLibC();
+    lib.addObjectFile(shim_archive);
+    lib.step.dependOn(&cargo_build.step);
 
     b.installArtifact(lib);
 
@@ -43,6 +57,8 @@ pub fn build(b: *std.Build) void {
     shared_lib.linkSystemLibrary("swresample");
     shared_lib.linkSystemLibrary("swscale");
     shared_lib.linkLibC();
+    shared_lib.addObjectFile(shim_archive);
+    shared_lib.step.dependOn(&cargo_build.step);
 
     b.installArtifact(shared_lib);
 
@@ -58,6 +74,8 @@ pub fn build(b: *std.Build) void {
     example.linkSystemLibrary("avcodec");
     example.linkSystemLibrary("avutil");
     example.linkLibC();
+    example.addObjectFile(shim_archive);
+    example.step.dependOn(&cargo_build.step);
 
     const run_example = b.addRunArtifact(example);
     if (b.args) |args| {
@@ -77,6 +95,8 @@ pub fn build(b: *std.Build) void {
     unit_tests.linkSystemLibrary("avcodec");
     unit_tests.linkSystemLibrary("avutil");
     unit_tests.linkLibC();
+    unit_tests.addObjectFile(shim_archive);
+    unit_tests.step.dependOn(&cargo_build.step);
 
     const run_tests = b.addRunArtifact(unit_tests);
     const test_step = b.step("test", "Run unit tests");
