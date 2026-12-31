@@ -63,14 +63,11 @@ zig build run -- /path/to/video.mp4
 zig build test
 ----
 
-The Rust shim (required for opaque struct field access) is built
-separately:
-
-[source,bash]
-----
-cd shim
-cargo build --release
-----
+The Rust shim (required for opaque struct field access) is built by
+`zig build` itself, which runs `cargo build` on `shim/Cargo.toml` and
+links the resulting `ffmpeg_shim` library into every artifact. Cargo
+(and a Rust toolchain) is therefore a build prerequisite alongside Zig
+and the FFmpeg development libraries.
 
 == Usage
 
